@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(npx --yes create-next-app@latest . --typescript --app --eslint --tailwind --src-dir --import-alias \"@/*\" --no-turbopack --use-npm --yes)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(git commit -m ' *)",
+      "Bash(npm install *)"
     ]
   }
 }
