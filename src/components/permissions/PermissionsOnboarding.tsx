@@ -1,26 +1,18 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import { PermissionCard } from "./PermissionCard";
-import { useSpeechSynthesis } from "@/lib/voice/useSpeechSynthesis";
 import { copy } from "@/lib/copy";
 
 interface PermissionsOnboardingProps {
   onContinue: () => void;
 }
 
+// Este texto se muestra como contenido semántico normal (sin TTS propio):
+// hablar por voz sin gesto previo del usuario viola la política de
+// autoplay del navegador (Chrome lo marca como deprecated y eventualmente
+// lo bloquea) y, para un usuario ciego, su propio lector de pantalla
+// (VoiceOver/TalkBack) ya lee esta pantalla sin necesidad de ningún truco.
 export function PermissionsOnboarding({ onContinue }: PermissionsOnboardingProps) {
-  const { speak } = useSpeechSynthesis();
-  const hasSpokenRef = useRef(false);
-
-  useEffect(() => {
-    if (hasSpokenRef.current) return;
-    hasSpokenRef.current = true;
-    speak(copy.permissionsIntro);
-  }, [speak]);
-
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-6 p-6 text-center">
+    <main className="flex flex-1 flex-col items-center justify-center gap-6 p-6 text-center">
       <h1 className="text-2xl font-bold text-white">Antes de empezar</h1>
       <p className="max-w-md text-slate-300">{copy.permissionsIntro}</p>
 
@@ -44,6 +36,6 @@ export function PermissionsOnboarding({ onContinue }: PermissionsOnboardingProps
       >
         Entendido, continuar
       </button>
-    </div>
+    </main>
   );
 }

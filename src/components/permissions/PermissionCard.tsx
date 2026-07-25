@@ -11,7 +11,7 @@ export function PermissionCard({ icon, title, description }: PermissionCardProps
         {icon}
       </span>
       <div>
-        <h3 className="text-lg font-semibold text-white">{title}</h3>
+        <h2 className="text-lg font-semibold text-white">{title}</h2>
         <p className="mt-1 text-slate-300">{description}</p>
       </div>
     </div>

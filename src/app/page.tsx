@@ -236,7 +236,7 @@ export default function Home() {
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-8 bg-slate-950 p-6">
+    <main className="flex flex-1 flex-col items-center justify-center gap-8 bg-slate-950 p-6">
       <VoiceButton
         onPress={handleStart}
         disabled={isBusy}
@@ -264,6 +264,6 @@ export default function Home() {
           <MapView route={state.route} origin={state.origin} />
         </div>
       )}
-    </div>
+    </main>
   );
 }
