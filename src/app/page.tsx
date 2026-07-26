@@ -243,11 +243,12 @@ export default function Home() {
         label={state.status === "idle" ? "Iniciar navegación por voz" : "Navegación en curso"}
       />
 
-      <StatusAnnouncer
-        status={state.status}
-        transcript={state.transcript}
-        errorMessage={state.error?.message ?? null}
+     {/* <StatusAnnouncer
+       // status={state.status}
+        //transcript={state.transcript}
+        //errorMessage={state.error?.message ?? null}
       />
+      */}
 
       {state.route && (
         <button

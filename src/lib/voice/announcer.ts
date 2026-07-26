@@ -1,42 +1,19 @@
-// Cola central de síntesis de voz (TTS). Todo mensaje hablado por la app
-// pasa por acá para evitar que dos `speak()` se pisen entre sí. Los mensajes
-// "interrupt" (ej. una alerta) cancelan lo que se esté diciendo y pasan
-// adelante en la cola; esto deja la puerta abierta a un futuro
-// ObstacleAlertService (bastón inteligente) sin tocar el resto de la app.
-
-export type AnnouncementPriority = "normal" | "interrupt";
-
+export type AnnouncementPriority = "normal" | "interrupt"; 
 interface QueuedAnnouncement {
   text: string;
   resolve: () => void;
 }
 
-const LOCALE = "es-ES";
-
 class Announcer {
   private queue: QueuedAnnouncement[] = [];
   private speaking = false;
-
-  private isSupported(): boolean {
-    return typeof window !== "undefined" && "speechSynthesis" in window;
-  }
-
-  private pickVoice(): SpeechSynthesisVoice | undefined {
-    const voices = window.speechSynthesis.getVoices();
-    return (
-      voices.find((v) => v.lang.toLowerCase().startsWith("es")) ?? undefined
-    );
-  }
+  private currentAudio: HTMLAudioElement | null = null;
 
   speak(text: string, priority: AnnouncementPriority = "normal"): Promise<void> {
-    if (!this.isSupported()) {
-      return Promise.resolve();
-    }
+   
 
     if (priority === "interrupt") {
-      this.queue = [];
-      window.speechSynthesis.cancel();
-      this.speaking = false;
+      this.stopAll();
     }
 
     return new Promise((resolve) => {
@@ -45,38 +22,75 @@ class Announcer {
     });
   }
 
-  /** Cancela todo lo pendiente y lo que se esté hablando ahora mismo. */
   stopAll(): void {
     this.queue = [];
-    if (this.isSupported()) {
-      window.speechSynthesis.cancel();
+
+    if (this.currentAudio) {
+      this.currentAudio.pause();
+      this.currentAudio.currentTime = 0;
     }
+
+    this.currentAudio = null;
     this.speaking = false;
   }
 
-  private processQueue(): void {
+  private processQueue() {
     if (this.speaking) return;
+
     const next = this.queue.shift();
     if (!next) return;
 
     this.speaking = true;
-    const utterance = new SpeechSynthesisUtterance(next.text);
-    utterance.lang = LOCALE;
-    const voice = this.pickVoice();
-    if (voice) utterance.voice = voice;
+
+    const key = next.text.toLowerCase();
+  
+
+let sound: string | undefined;
+
+if (key.includes("hola, soy invident")) {
+  sound = "/sounds/Bienvenida.mp3";
+} else if (key.includes("te escucho")) {
+  sound = "/sounds/TeEscucho.mp3";
+} else if (key.includes("no te escuché")) {
+  sound = "/sounds/Noteescucho.mp3";
+} else if (key.includes("calculando la ruta")) {
+  sound = "/sounds/Calculando la mejor ruta.mp3";
+} else if (key.includes("te desviaste")) {
+  sound = "/sounds/Recalculando ruta.mp3";
+} else if (key.includes("llegaste a tu destino")) {
+  sound = "/sounds/Llegar a tu destino.mp3";
+} else if (key.includes("girar a la derecha")) {
+  sound = "/sounds/Girar a la derecha.mp3";
+} else if (key.includes("girar a la izquierda")) {
+  sound = "/sounds/Girar a la izquierda.mp3";
+} else if (key.includes("sigue derecho")) {
+  sound = "/sounds/Sigue derecho.mp3";
+}
+
+    if (!sound) {
+      console.warn("No existe audio para:", next.text);
+
+      this.speaking = false;
+      next.resolve();
+      this.processQueue();
+      return;
+    }
+
+    const audio = new Audio(sound);
+    this.currentAudio = audio;
 
     const finish = () => {
       this.speaking = false;
+      this.currentAudio = null;
       next.resolve();
       this.processQueue();
     };
 
-    utterance.onend = finish;
-    utterance.onerror = finish;
+    audio.onended = finish;
+    audio.onerror = finish;
 
-    window.speechSynthesis.speak(utterance);
+    audio.play().catch(finish);
   }
 }
 
-// Singleton: una sola cola para toda la app.
 export const announcer = new Announcer();
