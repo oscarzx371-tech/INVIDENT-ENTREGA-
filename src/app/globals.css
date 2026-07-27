@@ -22,3 +22,25 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@keyframes breathing {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.06);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-breathing {
+  animation: breathing 2.4s ease-in-out infinite;
+}
+
+.animate-breathing {
+  animation: breathing 2.4s ease-in-out infinite;
+}

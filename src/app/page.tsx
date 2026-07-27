@@ -238,11 +238,15 @@ export default function Home() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-8 bg-slate-950 p-6">
       <VoiceButton
-        onPress={handleStart}
-        disabled={isBusy}
-        label={state.status === "idle" ? "Iniciar navegación por voz" : "Navegación en curso"}
-      />
-
+  onPress={handleStart}
+  disabled={isBusy}
+  label={
+    state.status === "idle"
+      ? "Iniciar navegación por voz"
+      : "Navegación en curso"
+  }
+  listening={true}
+/>
      {/* <StatusAnnouncer
        // status={state.status}
         //transcript={state.transcript}
