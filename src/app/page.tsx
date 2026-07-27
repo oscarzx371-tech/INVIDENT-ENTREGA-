@@ -1,5 +1,5 @@
 "use client";
-
+import * as Bluetooth from "@/lib/bluetooth/useBluetooth";
 import { useEffect, useRef, useReducer, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { VoiceButton } from "@/components/voice/VoiceButton";
@@ -236,38 +236,48 @@ export default function Home() {
   }
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 bg-slate-950 p-6">
-  <VoiceButton
-  onPress={handleStart}
-  disabled={isBusy}
-  label={
-    state.status === "idle"
-      ? "Iniciar navegación por voz"
-      : "Navegación en curso"
-  }
-/>
-     {/* <StatusAnnouncer
-       // status={state.status}
-        //transcript={state.transcript}
-        //errorMessage={state.error?.message ?? null}
-      />
-      */}
+  <main className="flex flex-1 flex-col items-center justify-center gap-8 bg-slate-950 p-6">
 
-      {state.route && (
-        <button
-          type="button"
-          onClick={() => setShowMap((v) => !v)}
-          className="rounded-xl bg-slate-800 px-4 py-2 text-sm text-slate-200"
-        >
-          {showMap ? "Ocultar mapa" : "Mostrar mapa"}
-        </button>
-      )}
+    <VoiceButton
+      onPress={handleStart}
+      disabled={isBusy}
+      label={
+        state.status === "idle"
+          ? "Iniciar navegación por voz"
+          : "Navegación en curso"
+      }
+    />
 
-      {showMap && state.route && state.origin && (
-        <div className="h-72 w-full max-w-2xl overflow-hidden rounded-2xl">
-          <MapView route={state.route} origin={state.origin} />
-        </div>
-      )}
-    </main>
-  );
-}
+    {/* Botón de prueba para Bluetooth */}
+    <button
+  type="button"
+  onClick={() => Bluetooth.conectarBluetooth()}
+  className="rounded-xl bg-blue-600 px-6 py-3 text-white"
+>
+  Conectar bastón
+</button>
+
+    {/* <StatusAnnouncer
+      // status={state.status}
+      // transcript={state.transcript}
+      // errorMessage={state.error?.message ?? null}
+    /> */}
+
+    {state.route && (
+      <button
+        type="button"
+        onClick={() => setShowMap((v) => !v)}
+        className="rounded-xl bg-slate-800 px-4 py-2 text-sm text-slate-200"
+      >
+        {showMap ? "Ocultar mapa" : "Mostrar mapa"}
+      </button>
+    )}
+
+    {showMap && state.route && state.origin && (
+      <div className="h-72 w-full max-w-2xl overflow-hidden rounded-2xl">
+        <MapView route={state.route} origin={state.origin} />
+      </div>
+    )}
+
+  </main>
+  )}
