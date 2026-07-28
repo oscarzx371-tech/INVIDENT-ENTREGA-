@@ -76,20 +76,29 @@ if (key.includes("hola, soy invident")) {
       return;
     }
 
-    const audio = new Audio(sound);
-    this.currentAudio = audio;
+    const audio = new Audio();
 
-    const finish = () => {
-      this.speaking = false;
-      this.currentAudio = null;
-      next.resolve();
-      this.processQueue();
-    };
+audio.preload = "auto";
+audio.src = sound;
 
-    audio.onended = finish;
-    audio.onerror = finish;
+this.currentAudio = audio;
 
-    audio.play().catch(finish);
+const finish = () => {
+  this.speaking = false;
+  this.currentAudio = null;
+  next.resolve();
+  this.processQueue();
+};
+
+audio.onended = finish;
+audio.onerror = finish;
+
+audio.load();
+
+audio.play().catch((err) => {
+  console.error(err);
+  finish();
+});
   }
 }
 
